@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-gray-200;
+  }
+  body {
+    @apply bg-white text-slate-900 font-inter antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    line-height: 1.6;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-medium text-slate-900;
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer components {
+  .stripe-gradient {
+    background: linear-gradient(
+      135deg,
+      #9966ff 0%,
+      #36abff 25%,
+      #0891f0 50%,
+      #7433ff 75%,
+      #9966ff 100%
+    );
+  }
+  
+  .stripe-gradient-bg {
+    background: radial-gradient(
+      ellipse at center,
+      rgba(153, 102, 255, 0.1) 0%,
+      rgba(54, 171, 255, 0.05) 50%,
+      transparent 100%
+    );
+  }
+  
+  .glass-card {
+    @apply bg-white/80 backdrop-blur-sm border border-gray-200/50 rounded-lg shadow-sm;
+  }
+  
+  .stripe-button {
+    @apply bg-purple-600 hover:bg-purple-700 text-white font-medium px-6 py-3 rounded-lg transition-all duration-200 shadow-sm hover:shadow-md;
+  }
+  
+  .stripe-button-outline {
+    @apply border border-slate-900 text-slate-900 hover:bg-slate-900 hover:text-white font-medium px-6 py-3 rounded-lg transition-all duration-200;
+  }
+  
+  .gradient-text {
+    @apply bg-gradient-to-r from-purple-600 via-blue-600 to-purple-700 bg-clip-text text-transparent;
+  }
+  
+  .stripe-shadow {
+    box-shadow: 
+      0 4px 6px rgba(0, 0, 0, 0.05),
+      0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+  
+  .stripe-shadow-lg {
+    box-shadow: 
+      0 20px 25px rgba(0, 0, 0, 0.1),
+      0 10px 10px rgba(0, 0, 0, 0.04);
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow-x: hidden;
+}

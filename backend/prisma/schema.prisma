@@ -1,0 +1,180 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  firstName   String
+  lastName    String
+  password    String
+  phone       String?
+  address     String?
+  city        String?
+  state       String?
+  zipCode     String?
+  country     String   @default("United States")
+  role        UserRole @default(USER)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  orders      Order[]
+  cartItems   CartItem[]
+  reviews     Review[]
+  
+  @@map("users")
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  description String?
+  icon        String?
+  slug        String    @unique
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  products    Product[]
+  
+  @@map("categories")
+}
+
+model Product {
+  id              String   @id @default(cuid())
+  name            String
+  description     String
+  price           Float
+  originalPrice   Float?
+  discount        Int      @default(0)
+  image           String
+  images          Json
+  colors          Json
+  storage         Json
+  features        Json
+  specifications  Json
+  inStock         Boolean  @default(true)
+  stockQuantity   Int      @default(0)
+  rating          Float    @default(0)
+  reviewCount     Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  categoryId      String
+  category        Category @relation(fields: [categoryId], references: [id])
+  
+  orderItems      OrderItem[]
+  cartItems       CartItem[]
+  reviews         Review[]
+  
+  @@map("products")
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  status          OrderStatus @default(PENDING)
+  total           Float
+  subtotal        Float
+  tax             Float
+  shipping        Float
+  shippingMethod  String
+  paymentMethod   String
+  paymentStatus   PaymentStatus @default(PENDING)
+  
+  // Shipping Address
+  shippingAddress Json
+  
+  // Payment Info (encrypted)
+  paymentInfo     Json?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+  
+  orderItems      OrderItem[]
+  
+  @@map("orders")
+}
+
+model OrderItem {
+  id          String @id @default(cuid())
+  quantity    Int
+  price       Float
+  selectedColor String?
+  selectedStorage String?
+  
+  orderId     String
+  order       Order   @relation(fields: [orderId], references: [id])
+  
+  productId   String
+  product     Product @relation(fields: [productId], references: [id])
+  
+  @@map("order_items")
+}
+
+model CartItem {
+  id              String @id @default(cuid())
+  quantity        Int
+  selectedColor   String?
+  selectedStorage String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  userId          String
+  user            User    @relation(fields: [userId], references: [id])
+  
+  productId       String
+  product         Product @relation(fields: [productId], references: [id])
+  
+  @@unique([userId, productId])
+  @@map("cart_items")
+}
+
+model Review {
+  id          String   @id @default(cuid())
+  rating      Int      // 1-5 stars
+  title       String?
+  comment     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id])
+  
+  @@unique([userId, productId])
+  @@map("reviews")
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+enum UserRole {
+  USER
+  ADMIN
+  SUPER_ADMIN
+}
